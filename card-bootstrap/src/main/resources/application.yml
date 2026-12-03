@@ -1,0 +1,4 @@
+spring:
+  config:
+    # Module configs: each module owns its settings, the application only plugs them in.
+    import: classpath:card-persistence.yml

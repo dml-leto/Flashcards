@@ -1,0 +1,5 @@
+# Master changelog of card-persistence: only changesets included here are applied, in this order.
+databaseChangeLog:
+  - include:
+      file: 0001-baseline.sql
+      relativeToChangelogFile: true
