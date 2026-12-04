@@ -7,7 +7,7 @@
 > и в [milestones](https://github.com/dml-leto/Flashcards/milestones).
 
 ## Стек
-- **Backend:** Kotlin, Spring Boot, PostgreSQL (JSONB), Flyway, Testcontainers
+- **Backend:** Kotlin, Spring Boot, PostgreSQL (JSONB), Liquibase, Testcontainers
 - **Frontend:** Vue 3, TypeScript, Vite, PrimeVue
 - **Решения:** [docs/decisions](docs/decisions/README.md)
 

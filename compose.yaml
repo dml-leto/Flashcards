@@ -1,0 +1,28 @@
+# Local development database. Credentials come from .env (see .env.example).
+services:
+  postgres:
+    # Pin the major version: a new major cannot open the old data directory.
+    image: postgres:18
+    # Explicit name instead of the default <project>-<service>-<n>, which depends on the folder name.
+    container_name: flashcards_db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      # Bind to localhost only, so the database is not reachable from the local network.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # Since PostgreSQL 18 the image keeps data under /var/lib/postgresql (not .../data).
+      - flashcards_volume:/var/lib/postgresql
+    healthcheck:
+      # $$ escapes Compose interpolation: the variables are expanded by the shell inside the container.
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  flashcards_volume:
+    # Explicit name: without it Compose prefixes the volume with the project (folder) name.
+    name: flashcards_volume

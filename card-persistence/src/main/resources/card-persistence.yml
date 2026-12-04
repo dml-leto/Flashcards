@@ -1,0 +1,12 @@
+# Database connection. Values come from the environment (.env locally, hosting secrets on UAT/prod).
+# Plugged into the application by card-bootstrap via spring.config.import.
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+  liquibase:
+    change-log: classpath:db/changelog/card-persistence/db.changelog-master.yaml
+    # Liquibase OSS sends anonymous usage data on every run by default. - disable it
+    analytics-enabled: false
+
