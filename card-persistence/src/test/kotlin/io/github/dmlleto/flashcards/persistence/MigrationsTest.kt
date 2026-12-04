@@ -10,6 +10,7 @@ import liquibase.database.jvm.JdbcConnection
 import liquibase.parser.ChangeLogParserFactory
 import liquibase.resource.ClassLoaderResourceAccessor
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.SoftAssertions
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.testcontainers.postgresql.PostgreSQLContainer
@@ -35,9 +36,11 @@ class MigrationsTest {
         val changeLog = changeLogParser.parse(MASTER, ChangeLogParameters(), accessor)
         val changeLogDir = Path.of(javaClass.classLoader.getResource(CHANGELOG_DIR) !!.toURI())
 
-        val filesIncludedInLiquibase: List<String> = changeLog.changeSets
+        val filesIncludedInLiquibase: Set<String> = changeLog.changeSets
             .map { changeSet -> Path.of(changeSet.filePath) }
             .map { changeSetPath -> Path.of(CHANGELOG_DIR).relativize(changeSetPath).toString() }
+            .toSet()
+
 
         val filesOnDisk: List<String> = Files.walk(changeLogDir).use { pathStream ->
             pathStream.filter { path -> path.isRegularFile() && path.extension == "sql" }
@@ -45,8 +48,18 @@ class MigrationsTest {
                 .toList()
         }
 
-        assertThat(filesIncludedInLiquibase).isNotEmpty()
-        assertThat(filesOnDisk).containsExactlyInAnyOrderElementsOf(filesIncludedInLiquibase)
+        val missedFilesInChangeLog = filesOnDisk.filterNot { it in filesIncludedInLiquibase }
+
+        SoftAssertions.assertSoftly { softAssertions ->
+            softAssertions.assertThat(filesIncludedInLiquibase)
+                .withFailMessage { "Change sets for Liquibase not found in: $changeLogDir" }
+                .isNotEmpty()
+
+
+            softAssertions.assertThat(missedFilesInChangeLog)
+                .withFailMessage { "Some files missed in Liquibase change log: $missedFilesInChangeLog" }
+                .isEmpty()
+        }
     }
 
     @Test

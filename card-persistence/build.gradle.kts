@@ -18,6 +18,8 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    // MigrationsTest runs Liquibase without Spring, so card-persistence.yml does not apply
+    systemProperty("liquibase.analytics.enabled", "false")
 }
 
 kotlin {
