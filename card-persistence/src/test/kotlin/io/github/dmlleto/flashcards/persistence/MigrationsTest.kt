@@ -52,7 +52,7 @@ class MigrationsTest {
 
         SoftAssertions.assertSoftly { softAssertions ->
             softAssertions.assertThat(filesIncludedInLiquibase)
-                .withFailMessage { "Change sets for Liquibase not found in: $changeLogDir" }
+                .withFailMessage { "Change sets for Liquibase not found in: $MASTER" }
                 .isNotEmpty()
 
 
